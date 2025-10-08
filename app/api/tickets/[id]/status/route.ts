@@ -1,19 +1,10 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js';
 import hasAuthenticated from '@/server/middlewares/hasAuthenticated';
-const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!);
+import { TicketRepository } from '@/server/repositories/ticket';
+import { ALLOWED_STATUSES } from '@/server/types/ticket';
+import { TicketStatus } from '@/lib/types';
 
-const ALLOWED_STATUSES = ['QUEUED', 'INITIALIZED', 'DONE'] as const
-
-type TicketStatus = typeof ALLOWED_STATUSES[number]
-
-async function updateTicketStatus(id: string, status: TicketStatus, is_chatbot_replying: boolean) {
-  const { data: updated } = await supabase.from('tickets')
-    .update({ status, is_chatbot_replying })
-    .eq('id', id)
-
-  return updated
-}
+const ticketRepository = new TicketRepository()
 
 export async function PUT(request: Request, context: { params: { id: string } }) {
   return hasAuthenticated(request)(async () => {
@@ -30,15 +21,10 @@ export async function PUT(request: Request, context: { params: { id: string } })
         )
       }
 
-      const updated = await updateTicketStatus(id, status, is_chatbot_replying)
-
-      if (!updated) {
-        return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
-      }
-
-      return NextResponse.json({}, { status: 200 })
+      await ticketRepository.update(id, { status, is_chatbot_replying })
+      return NextResponse.json({}, { status: 204 })
     } catch (error) {
-      console.error('[PATCH /api/tickets/:id/status] Error updating ticket status:', error)
+      console.error('[PUT /api/tickets/:id/status] Error updating ticket status:', error)
       return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
     }
   })
