@@ -1,19 +1,20 @@
 export type Platform = "whatsapp" | "telegram" | "discord" | "instagram"
-export type TicketStatus = "initialized" | "queued" | "resolved" | "done"
+export type TicketStatus = "INITIALIZED" | "QUEUED" | "DONE"
 
 export interface Ticket {
   id: string
   identification: string
   status: TicketStatus
-  platform: Platform
+  origin_platform: Platform
   lastMessage: string
-  timestamp: Date
-  unread?: number
+  created_at: Date
+  is_chatbot_replying: boolean
 }
 
 export interface Message {
   id: string
-  content: string
-  sender: "user" | "agent"
-  timestamp: Date
+  ticket_id: number
+  is_chatbot_message: boolean
+  text: string
+  created_at: Date
 }

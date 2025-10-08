@@ -20,8 +20,8 @@
     ],
     "paths": {
       "@/*": ["./*"]
-    }
+    },
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "server/configs/knexfile.js", "server/migrations/20251008044250_createMessageTable.js", "server/migrations/20251008044059_createTicketTable.js"],
+  "exclude": ["node_modules"],
 }

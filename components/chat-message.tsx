@@ -1,15 +1,16 @@
 import type { Message } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import Markdown from 'react-markdown'
 
 interface ChatMessageProps {
   message: Message
 }
 
 export function ChatMessage({ message }: ChatMessageProps) {
-  const isAgent = message.sender === "agent"
+  const isAgent = message.is_chatbot_message
 
   const formatTime = (date: Date) => {
-    return date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })
+    return date.toLocaleString()
   }
 
   return (
@@ -21,9 +22,9 @@ export function ChatMessage({ message }: ChatMessageProps) {
             isAgent ? "bg-muted text-foreground" : "bg-primary text-primary-foreground",
           )}
         >
-          <p className="text-sm leading-relaxed">{message.content}</p>
+          <Markdown>{message.text}</Markdown>
         </div>
-        <span className="text-xs text-muted-foreground mt-1">{formatTime(message.timestamp)}</span>
+        <span className="text-xs text-muted-foreground mt-1">{formatTime(message.created_at)}</span>
       </div>
     </div>
   )
