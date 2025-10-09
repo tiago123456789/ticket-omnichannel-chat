@@ -1,46 +1,22 @@
 "use client"
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import type { Ticket } from '@/lib/types'
-
-interface PaginatedResponse {
-  data: Ticket[]
-  page: number
-  pageSize: number
-  total: number
-  totalPages: number
-}
+import { useTicket } from '@/hooks/useTicket'
 
 export default function AdminTicketsPage() {
-  const [page, setPage] = useState(1)
-  const [pageSize] = useState(10)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [tickets, setTickets] = useState<Ticket[]>([])
-  const [totalPages, setTotalPages] = useState(1)
+  const { 
+    getTicketsPaginated, tickets, totalPages, 
+    loading, error, page, setPage,
+  } = useTicket()
 
-  const fetchPage = async (p: number) => {
-    try {
-      setLoading(true)
-      setError(null)
-      const res = await fetch(`/api/tickets/paginated?page=${p}&pageSize=${pageSize}`, { cache: 'no-store' })
-      if (!res.ok) throw new Error('Failed to load tickets')
-      const json: PaginatedResponse = await res.json()
-      console.log(json)
-      setTickets(json.data)
-      setTotalPages(json.totalPages)
-    } catch (e: any) {
-      setError(e.message || 'Error fetching tickets')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   useEffect(() => {
-    fetchPage(page)
+    (async () => {
+      await getTicketsPaginated(page)
+    })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page])
 

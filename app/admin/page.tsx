@@ -3,17 +3,21 @@
 import { useEffect, useState } from "react"
 import { TicketSidebar } from "@/components/ticket-sidebar"
 import { ChatArea } from "@/components/chat-area"
-import type { Ticket, TicketStatus } from "@/lib/types"
-import { createClient } from "@supabase/supabase-js";
-const _supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!, 
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { useTicket } from "@/hooks/useTicket"
+import { listenDBChanges, stopListening } from "@/lib/realtime";
 
 export default function AdminPage() {
-  const [tickets, setTickets] = useState<Ticket[]>([])
   const [activeTicketId, setActiveTicketId] = useState<string>("")
-  const [messages, setMessages] = useState<any[]>([])
+
+  const {
+    updateTicketStatus,
+    fetchTickets,
+    getMessagesByTicketId,
+    tickets,
+    messages,
+    setMessages,
+    setTickets,
+  } = useTicket()
 
   const activeTicket = tickets.find((t) => t.id === activeTicketId)
 
@@ -35,19 +39,6 @@ export default function AdminPage() {
     window.location.reload()
   }
 
-  const updateTicketStatus = async (ticketId: string, status: TicketStatus) => {
-    fetch(`/api/tickets/${ticketId}/status`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ 
-        is_chatbot_replying: false,
-        status 
-      }),
-    })
-  }
-
   const handleStartTicket = async (ticketId: string) => {
     await updateTicketStatus(ticketId, "INITIALIZED")
     setTickets((prevTickets) =>
@@ -55,22 +46,11 @@ export default function AdminPage() {
     )
   }
 
-  const fetchTickets = async () => {
-    const response = await fetch('/api/tickets')
-    const data = await response.json()
-    setTickets(data)
-  }
-
   const fetchMessages = async () => {
-    console.log("activeTicketId", activeTicketId)
-    const response = await fetch(`/api/tickets/${activeTicketId}/messages`)
-    const data = await response.json()
-    setMessages(data)
+    await getMessagesByTicketId(activeTicketId)
   }
 
   useEffect(() => {
-
-    console.log("activeTicketId", activeTicketId)
     if (activeTicketId) {
       fetchMessages()
     }
@@ -79,38 +59,28 @@ export default function AdminPage() {
   useEffect(() => {
     fetchTickets()
 
-    const channelA = _supabase
-      .channel('schema-db-changes')
-      .on(
-          'postgres_changes',
-          {
-          event: '*',
-          schema: 'public',
-          },
-          (payload) => {
-            if (payload.table === "messages" && payload.eventType === "INSERT") {
-              setMessages((prevMessages) => [...prevMessages, payload.new])
-            }
+    listenDBChanges((payload) => {
+      if (payload.table === "messages" && payload.eventType === "INSERT") {
+        // @ts-ignore
+        setMessages((prevMessages) => [...prevMessages, payload.new])
+      }
 
-            if (payload.table === "tickets" && payload.eventType === "UPDATE") {
-              setTickets((prevTickets) =>
-                prevTickets.map((ticket) =>
-                  ticket.id === payload.new.id ? { ...ticket, ...payload.new } : ticket,
-                ),
-              )
-            }
+      if (payload.table === "tickets" && payload.eventType === "UPDATE") {
+        setTickets((prevTickets) =>
+          prevTickets.map((ticket) =>
+            ticket.id === payload.new.id ? { ...ticket, ...payload.new } : ticket,
+          ),
+        )
+      }
 
-            if (payload.table === "tickets" && payload.eventType === "INSERT") {
-              // @ts-ignore
-              setTickets((prevTickets) => [...prevTickets, payload.new])
-            }
-            console.log('Change received!', payload)
-          }
-      )
-      .subscribe()
-
+      if (payload.table === "tickets" && payload.eventType === "INSERT") {
+        // @ts-ignore
+        setTickets((prevTickets) => [...prevTickets, payload.new])
+      }
+    })
+    
     return () => {
-      channelA.unsubscribe()
+      stopListening()
     }
   }, [])
 

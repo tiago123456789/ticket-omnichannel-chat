@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Send, X, Play, Loader2 } from "lucide-react"
 import { useState } from "react"
+import { useTicket } from "@/hooks/useTicket"
 
 interface ChatAreaProps {
   ticket: Ticket
@@ -19,24 +20,13 @@ interface ChatAreaProps {
 export function ChatArea({ ticket, messages, onCloseTicket, onStartTicket }: ChatAreaProps) {
   const [inputValue, setInputValue] = useState("")
   const [loading, setLoading] = useState(false)
+  const { sendAgentMessageOnTicket } = useTicket()
 
   const handleSend = async () => {
     if (inputValue.trim()) {
       try {
         setLoading(true)
-        await fetch("https://slug-simple-fairly.ngrok-free.app/webhook/new-event", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            "event": "new_message",
-            "data": {
-              "ticketId": ticket.id,
-              "text": inputValue
-            }
-          }),
-        })
+        await sendAgentMessageOnTicket(ticket.id, inputValue)
         setInputValue("")
       } catch (error) {
         console.error("Error sending message:", error)

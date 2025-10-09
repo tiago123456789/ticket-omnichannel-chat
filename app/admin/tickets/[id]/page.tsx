@@ -6,26 +6,19 @@ import { Button } from '@/components/ui/button'
 import type { Message } from '@/lib/types'
 import { Card } from '@/components/ui/card'
 import Markdown from 'react-markdown'
+import { useTicket } from '@/hooks/useTicket'
 
 export default function TicketDetailsPage() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
   const id = params?.id as string
-  const [messages, setMessages] = useState<Message[]>([])
-  const [loading, setLoading] = useState(false)
+
+  const { getMessagesByTicketId, messages, loading } = useTicket()
 
   useEffect(() => {
     if (!id) return
     const load = async () => {
-      setLoading(true)
-      try {
-        const messagesResponse = await fetch(`/api/tickets/${id}/messages`, { cache: 'no-store' })
-        const messagesJson = await messagesResponse.json()
-        setMessages(messagesJson || [])
-      } catch (e) {
-      } finally {
-        setLoading(false)
-      }
+      await getMessagesByTicketId(id)
     }
     load()
   }, [id])
@@ -47,7 +40,7 @@ export default function TicketDetailsPage() {
               <div className="text-xs text-muted-foreground">{new Date(m.created_at as any).toLocaleString()}</div>
               <div className="whitespace-pre-wrap">
                 <Markdown>{(m as any).text}</Markdown></div>
-              <div className="text-xs mt-1">{(m as any).is_chatbot_message ? 'Bot/Agent' : 'User'}</div>
+              <div className="text-xs mt-1">{(m as any).is_chatbot_message ? 'Bot' : 'User'}</div>
             </div>
           ))}
         </div>

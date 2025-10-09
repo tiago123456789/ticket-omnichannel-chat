@@ -5,14 +5,11 @@ import { usePathname } from 'next/navigation'
 import { MessageCircle, List, LogOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-
-  const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' })
-    window.location.href = '/login'
-  }
+  const { handleLogout } = useAuth()
 
   const navItems = [
     { href: '/admin', label: 'Chat', icon: MessageCircle },
