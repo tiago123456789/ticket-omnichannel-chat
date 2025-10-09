@@ -49,6 +49,7 @@ export function ChatArea({ ticket, messages, onCloseTicket, onStartTicket }: Cha
                   <PlatformIcon platform={ticket.origin_platform} className="h-4 w-4" />
                 </div>
               </div>
+              <div className="text-xs text-muted-foreground">User id: {ticket.identification}</div>
               <div className="flex items-center gap-2">
                 <StatusBadge status={ticket.status} />
               </div>

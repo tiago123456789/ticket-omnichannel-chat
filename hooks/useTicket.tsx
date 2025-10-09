@@ -62,7 +62,7 @@ export function useTicket() {
     }
 
     const sendAgentMessageOnTicket = async (ticketId: string, message: string) => {
-        return fetch(process.env.NEXT_PUBLIC_WEBHOOK_SEND_MESSAGE!, {
+        return fetch("/api/webhook/new-event", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

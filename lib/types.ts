@@ -8,6 +8,7 @@ export interface Ticket {
   origin_platform: Platform
   lastMessage: string
   created_at: Date
+  updated_at: Date,
   is_chatbot_replying: boolean
 }
 

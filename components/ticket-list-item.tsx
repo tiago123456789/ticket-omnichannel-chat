@@ -4,8 +4,7 @@ import type { Ticket } from "@/lib/types"
 import { PlatformIcon } from "./platform-icon"
 import { StatusBadge } from "./status-badge"
 import { cn } from "@/lib/utils"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { MoreVertical, Check, Bot } from "lucide-react"
+import { Bot } from "lucide-react"
 
 interface TicketListItemProps {
   ticket: Ticket
@@ -38,6 +37,7 @@ export function TicketListItem({ ticket, isActive, onClick, onMarkAsDone }: Tick
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
                         <h3 className="font-medium text-sm mb-1 truncate">#{ticket.id}</h3>
+            <div className="text-xs text-muted-foreground truncate">User id: {ticket.identification}</div>
             <div className="flex items-center gap-2">
               <StatusBadge status={ticket.status} />
               <div className="flex items-center gap-1 text-muted-foreground">
@@ -46,8 +46,8 @@ export function TicketListItem({ ticket, isActive, onClick, onMarkAsDone }: Tick
               </div>
             </div>
           </div>
-          <span className="text-xs text-muted-foreground whitespace-nowrap">{formatTime(new Date(ticket.created_at))}</span>
-        </div>
+          <span className="text-xs text-muted-foreground whitespace-nowrap">Last message {formatTime(new Date(ticket.updated_at))}</span>
+        </div>  
       </button>
     </div>
   )
