@@ -1,30 +1,18 @@
-# Ticket chat app
+## Ticket omnichannel chat
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+- The app is a ticket omnichannel chat app where allow you monitory all the tickets of your company in one place.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/tiagorosadacostas-projects/v0-ticket-chat-app)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/projects/nt15S3nasF6)
+## Features
 
-## Overview
-
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
-
-## Deployment
-
-Your project is live at:
-
-**[https://vercel.com/tiagorosadacostas-projects/v0-ticket-chat-app](https://vercel.com/tiagorosadacostas-projects/v0-ticket-chat-app)**
-
-## Build your app
-
-Continue building your app on:
-
-**[https://v0.app/chat/projects/nt15S3nasF6](https://v0.app/chat/projects/nt15S3nasF6)**
-
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+- AI chatbot to answer the tickets
+ - Allow redirect to human agent. PS: using tool from chatgpt
+ - Allow finish the ticket only to say "close ticket". PS: using tool from chatgpt
+- Allow the agent stop the AI chatbot and start the support the user
+- List of tickets  queued, initialized and done
+- Allow the agent send message to the user
+- Integration with 4 platforms:
+ - Whatsapp
+ - Telegram
+ - Facebook
+ - Discord
+ 
