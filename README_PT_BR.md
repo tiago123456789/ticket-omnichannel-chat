@@ -13,10 +13,10 @@
 - Lista de tickets em fila, inicializados e concluídos
 - Permite ao agente enviar mensagem ao usuário
 - Integração com 4 plataformas:
-  - Whatsapp
-  - Telegram
-  - Facebook
-  - Discord
+    - Whatsapp
+    - Telegram
+    - Facebook
+    - Discord
 
 
 ## Pilha Tecnológica

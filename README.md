@@ -13,10 +13,10 @@
 - List of tickets  queued, initialized and done
 - Allow the agent send message to the user
 - Integration with 4 platforms:
- - Whatsapp
- - Telegram
- - Facebook
- - Discord
+    - Whatsapp
+    - Telegram
+    - Facebook
+    - Discord
 
 
 ## Tech stack
