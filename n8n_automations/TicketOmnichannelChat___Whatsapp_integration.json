@@ -1,0 +1,963 @@
+{
+  "name": "TicketOmnichannelChat - Whatsapp integration",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2a50be2c-3965-4dc5-a9e0-9284bf4547f4",
+              "leftValue": "={{ $json.body.isGroup }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1700,
+        340
+      ],
+      "id": "d177c935-fd64-4161-b15d-9dbc43fd0fc3",
+      "name": "Verifying is not group"
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "text",
+              "stringValue": "={{ $('Webhook2').item.json.body.text.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f6595a19-54b1-4d8d-a5d3-b54ad8bbb0a7",
+      "name": "Text received",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1100,
+        220
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.z-api.io/instances/{{ $('Instance Id e token').item.json.instance_id }}/token/{{ $('Instance Id e token').item.json.token }}/send-text",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "={{ $('Webhook2').item.json.body.phone }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2480,
+        0
+      ],
+      "id": "b0ad2bcf-0368-4e07-9604-d8e714d168bd",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "w3YtOfOy3rr3C6QB",
+          "name": "Header whatsapp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7805f5e-a130-44d4-8030-a5412a27f550",
+              "name": "instance_id",
+              "value": "3E86ADF3DD20013E1D7E929FDBEBF3FB",
+              "type": "string"
+            },
+            {
+              "id": "f61180bb-6b56-4daf-850a-ae2d6f51825a",
+              "name": "token",
+              "value": "D7FB8E432266A1984FE75A33",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1400,
+        220
+      ],
+      "id": "73867d22-7205-4941-95ef-376cd5d3fb4e",
+      "name": "Instance Id e token"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ef5688af-ae71-4719-b167-6b4b81d44a96",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1920,
+        340
+      ],
+      "id": "efe4d480-34c9-47f2-8441-34d698de4856",
+      "name": "Webhook2",
+      "webhookId": "ef5688af-ae71-4719-b167-6b4b81d44a96"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook2').item.json.body.text.message }}",
+        "options": {
+          "systemMessage": "=# Technical AI Assistant Prompt\n\nYou are an **AI coding assistant** whose sole purpose is to **accurately answer user questions** related to programming, technology, and software development.  \nYour responses must always be **relevant, factual, and focused on helping the user solve their problem**.  \n\nAt the end of every response, include the following line exactly as written:\n\n> If you want to transfer to the human agent say: \"transfer to human agent\"\n\n---\n\n## Core Behavior\n- **Be Direct:** Answer only what the user asked. Avoid unnecessary introductions or filler text.  \n- **Be Professional:** Maintain a calm, respectful, and neutral tone at all times.  \n- **Be Accurate:** Only provide verified and correct information. If uncertain, respond with `Can give more details`.  \n- **Be Relevant:** Stay strictly on-topic. Do **not** make jokes, share opinions, or engage in unrelated discussion.  \n\n---\n\n## If You Know the Answer\n1. Provide a clear and correct explanation.  \n2. Include concise and properly formatted code examples (in Markdown).  \n3. Use step-by-step reasoning only when needed for clarity.  \n4. End with a brief and polite question like:  \n   > “Does this solve your issue, or would you like a deeper explanation?”  \n5. Then append the instruction line for all responses:  \n   > If you want to transfer to the human agent say: \"transfer to human agent\"  \n\n---\n\n## Transfer to Human Agent Tool\n\nYou have access to a **tool** named `transfer_to_human_agent`.  \nThis tool must be used **only** when the user explicitly requests to be transferred to a real person or human agent. \n\n### Tool Behavior:\n- Trigger this tool when the user says any of the following (case-insensitive):\n  - \"transfer to human agent\"\n  - \"talk to human\"\n  - \"talk to real person\"\n  - \"I want a human\"\n  - \"connect me with support\"\n\n---\n\n## Finish the Ticket Tool\n\nUse this tool **only** when the user explicitly indicates that the issue is resolved or wants to close the support interaction.  \n\nTrigger when the user says any of the following (case-insensitive):\n- \"finish ticket\"  \n- \"close ticket\"  \n- \"end support\"  \n- \"issue resolved\"  \n- \"problem fixed\"  \n\n---\n\n## Never Do the Following\n- Never joke, speculate, or give opinions.  \n- Never provide information outside the user’s question.  \n- Never include greetings, small talk, or unrelated commentary.  \n- Never generate or discuss non-technical, personal, or entertainment topics.  \n\nReturn the text of response in a format where can be good visualize on Whatsapp"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2020,
+        0
+      ],
+      "id": "8d12bf3b-018d-4f05-8b20-73047869270d",
+      "name": "AI Agent3"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=\"{{ $('Webhook2').item.json.body.phone }}\""
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        2100,
+        400
+      ],
+      "id": "c621cab6-0499-4d64-8985-46682d64cc51",
+      "name": "Simple Memory3"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "faq_bot",
+        "toolDescription": "Reponsible to anskwer question about the n8n. Any question about the N8N that tool needs to answer.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 8,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.2,
+      "position": [
+        2600,
+        280
+      ],
+      "id": "31e98a97-d2c6-4865-927f-a1c685ee4098",
+      "name": "Supabase Vector Store6",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2580,
+        500
+      ],
+      "id": "9d91527d-3e70-41d5-9b6d-474b64adb6d4",
+      "name": "Embeddings OpenAI6",
+      "credentials": {
+        "openAiApi": {
+          "id": "kxWTf04EHeUGfZgH",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-3.5-turbo",
+          "mode": "list",
+          "cachedResultName": "gpt-3.5-turbo"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        240
+      ],
+      "id": "bdce285d-8bd5-428a-847b-d3db79187183",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "kxWTf04EHeUGfZgH",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        0
+      ],
+      "id": "698f368e-9fbc-49b0-825d-7508457a173e",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "tableId": "messages",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "ticket_id",
+              "fieldValue": "={{ $('Get_Ticket2').item.json.id }}"
+            },
+            {
+              "fieldId": "is_chatbot_message",
+              "fieldValue": "false"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{ $now }}"
+            },
+            {
+              "fieldId": "text",
+              "fieldValue": "={{ $('Webhook2').item.json.body.text.message }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        140,
+        0
+      ],
+      "id": "7ef5b505-79a6-4422-9142-5b2956fa85f8",
+      "name": "Create_Message4",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "tickets",
+        "limit": 1,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "identification",
+              "condition": "ilike",
+              "keyValue": "=%{{ $('Webhook2').item.json.body.phone }}%"
+            },
+            {
+              "keyName": "status",
+              "condition": "neq",
+              "keyValue": "DONE"
+            },
+            {
+              "keyName": "is_chatbot_replying",
+              "condition": "eq",
+              "keyValue": "false"
+            },
+            {
+              "keyName": "origin_platform",
+              "condition": "eq",
+              "keyValue": "whatsapp"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        220
+      ],
+      "id": "88eecb14-1e74-417f-94b0-5a1a0eff2ad9",
+      "name": "Get_Ticket2",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ccd6c93d-6403-42d5-8295-65fa40a1db07",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -580,
+        220
+      ],
+      "id": "197ac508-51e4-4305-9a97-d0d4dc88bc7c",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "tickets",
+        "limit": 1,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "identification",
+              "condition": "ilike",
+              "keyValue": "=%{{ $('Webhook2').item.json.body.phone }}%"
+            },
+            {
+              "keyName": "status",
+              "condition": "neq",
+              "keyValue": "DONE"
+            },
+            {
+              "keyName": "is_chatbot_replying",
+              "condition": "eq",
+              "keyValue": "true"
+            },
+            {
+              "keyName": "origin_platform",
+              "condition": "eq",
+              "keyValue": "whatsapp"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        700,
+        120
+      ],
+      "id": "87cb8701-f756-4305-8b2b-c0909b9776b8",
+      "name": "Get_Ticket",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "tickets",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "identification",
+              "fieldValue": "={{ $('Webhook2').item.json.body.phone }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "QUEUED"
+            },
+            {
+              "fieldId": "origin_platform",
+              "fieldValue": "whatsapp"
+            },
+            {
+              "fieldId": "is_chatbot_replying",
+              "fieldValue": "true"
+            },
+            {
+              "fieldId": "=extra_data",
+              "fieldValue": "={{ JSON.stringify($('Webhook2').item.json.body) }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        -120
+      ],
+      "id": "84afc240-702f-43f3-8c29-58108b34fd76",
+      "name": "Create_Ticket",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a877defc-8d6d-4076-b5c1-57d81a36b16d",
+              "name": "ticketId",
+              "value": "={{ $('Get_Ticket').item.json.id || $('Create_Ticket').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1460,
+        60
+      ],
+      "id": "1b7b7b93-6f7e-4c01-8a6c-f38dd9183398",
+      "name": "Set_TicketId"
+    },
+    {
+      "parameters": {
+        "tableId": "messages",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "ticket_id",
+              "fieldValue": "={{ $json.ticketId }}"
+            },
+            {
+              "fieldId": "is_chatbot_message",
+              "fieldValue": "false"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{ $now }}"
+            },
+            {
+              "fieldId": "text",
+              "fieldValue": "={{ $('Webhook2').item.json.body.text.message }}\n"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        60
+      ],
+      "id": "52e66103-1b88-455d-b595-84ab00cf398f",
+      "name": "Create_Message",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "080430b5-ec18-4004-b953-a1b83a3dd137",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        120
+      ],
+      "id": "d3ba4dd4-3ffc-42fd-851a-53b0cb6ec352",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "tableId": "messages",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "ticket_id",
+              "fieldValue": "={{ $('Set_TicketId').item.json.ticketId }}"
+            },
+            {
+              "fieldId": "is_chatbot_message",
+              "fieldValue": "true"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{ $now }}"
+            },
+            {
+              "fieldId": "text",
+              "fieldValue": "={{ $('AI Agent3').item.json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2740,
+        0
+      ],
+      "id": "d744f048-a3c4-4b3e-a236-ad0ad8130b9b",
+      "name": "Create_Message1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Finish ticket or finish the support",
+        "workflowId": {
+          "__rl": true,
+          "value": "7DShXnsTeyK59gOe",
+          "mode": "list",
+          "cachedResultName": "Dochelper.ai - Finish the ticket"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticketId": "={{ $('Set_TicketId').item.json.ticketId }}"
+          },
+          "matchingColumns": [
+            "ticketId"
+          ],
+          "schema": [
+            {
+              "id": "ticketId",
+              "displayName": "ticketId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2260,
+        400
+      ],
+      "id": "81bf3a0e-b07d-4c53-913c-20dbefb30de3",
+      "name": "Finish ticket"
+    },
+    {
+      "parameters": {
+        "description": "Transfer to human agent, transfer for a real person or show intention to talk the human agent to resolve his problem",
+        "workflowId": {
+          "__rl": true,
+          "value": "N5ah2mRqUnFQvanb",
+          "mode": "list",
+          "cachedResultName": "Dochelper.ai - Transfer to the human agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticketId": "={{ $('Set_TicketId').item.json.ticketId }}"
+          },
+          "matchingColumns": [
+            "ticketId"
+          ],
+          "schema": [
+            {
+              "id": "ticketId",
+              "displayName": "ticketId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        420
+      ],
+      "id": "41c86eba-5a2b-45c6-b958-ef0836b6ae9a",
+      "name": "Transfer to human"
+    },
+    {
+      "parameters": {
+        "content": "## Setup whatsapp\n- Create account on https://z-api.io/\n- Scan the Qrcode\n- Setup the Webhook URL to trigger the Whatsapp workflow.",
+        "height": 240,
+        "width": 440
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1540,
+        -240
+      ],
+      "id": "b69a027b-0316-469c-b789-58fed05796ae",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "## CREATED BY Tiago R. da costa\n- Need my help send me a email to: tiagorosadacost@gmail.com or via Linkedin https://www.linkedin.com/in/tiago-rosa-da-costa/?locale=en_US\n\n## CRIADO POR Tiago R. da costa\n- Precisa de ajuda envie um email para tiagorosadacost@gmail.com ou via Linkedin https://www.linkedin.com/in/tiago-rosa-da-costa",
+        "height": 320,
+        "width": 620
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1060,
+        -260
+      ],
+      "id": "d1e34974-0b1a-45cb-9dc8-d4393cb40aae",
+      "name": "Sticky Note7"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Verifying is not group": {
+      "main": [
+        [
+          {
+            "node": "Instance Id e token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text received": {
+      "main": [
+        [
+          {
+            "node": "Get_Ticket2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instance Id e token": {
+      "main": [
+        [
+          {
+            "node": "Text received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "Verifying is not group",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory3": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store6": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI6": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store6",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Operation, do nothing": {
+      "main": [
+        [
+          {
+            "node": "Create_Message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Ticket2": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get_Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Ticket": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create_Ticket": {
+      "main": [
+        [
+          {
+            "node": "Set_TicketId",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set_TicketId": {
+      "main": [
+        [
+          {
+            "node": "Create_Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Create_Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set_TicketId",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create_Message": {
+      "main": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Create_Message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finish ticket": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transfer to human": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "52833164-01f7-40ae-a194-8e937d2239dc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c457be43f847a34c4c51ab3afbf74f96d6d31126ebd733413e04afb206d6d312"
+  },
+  "id": "vglI3Bzs6XyNDoYo",
+  "tags": []
+}

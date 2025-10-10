@@ -1,0 +1,1162 @@
+{
+  "name": "TicketOmnichannelChat - Knowledge base",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        -180
+      ],
+      "id": "547a6274-a533-4caf-99f3-e8c5595c0c0f",
+      "name": "Firecrawl",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.2,
+      "position": [
+        3960,
+        -140
+      ],
+      "id": "bfbf02eb-5a31-4683-b069-5048794200d0",
+      "name": "Supabase Vector Store",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {
+          "stripNewLines": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3880,
+        40
+      ],
+      "id": "5ff275af-efb3-43f6-aed8-1af7cec8ba46",
+      "name": "Embeddings OpenAI"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.data.markdown }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        4020,
+        80
+      ],
+      "id": "ad015fb1-be64-4361-a542-fc2dcee8ce51",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 20,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        4120,
+        220
+      ],
+      "id": "ea88d66b-3673-449f-8928-93431b0c9569",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {},
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
+      "typeVersion": 1,
+      "position": [
+        3520,
+        -140
+      ],
+      "id": "cfbcca16-7d14-4454-b474-da97df19039b",
+      "name": "Firecrawl2",
+      "credentials": {},
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2760,
+        -180
+      ],
+      "id": "2f1ad07b-0227-4634-8947-1f0eb954d40e",
+      "name": "Loop Over Items1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "links",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2140,
+        -180
+      ],
+      "id": "7b71621b-2145-4273-a88f-cb0afb0a29df",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3afc4415-e071-4c26-b9ea-2aaf53b05e42",
+              "name": "link",
+              "value": "={{ $json.links }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3100,
+        -160
+      ],
+      "id": "7927e09d-3127-4244-90d9-586ebb1812f7",
+      "name": "Set link"
+    },
+    {
+      "parameters": {
+        "operationMode": "nodeInputBinary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainSummarization",
+      "typeVersion": 2.1,
+      "position": [
+        1840,
+        160
+      ],
+      "id": "039b78f6-3896-436a-a406-1e485f91cefc",
+      "name": "Summarization Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini-2025-04-14",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini-2025-04-14"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        380
+      ],
+      "id": "8e51792c-a7f8-4ee2-814b-55d55472dec3",
+      "name": "OpenAI Chat Model1"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.2,
+      "position": [
+        2600,
+        160
+      ],
+      "id": "d0116765-40ed-4570-a1ee-6429d6f51bff",
+      "name": "Supabase Vector Store2"
+    },
+    {
+      "parameters": {
+        "options": {
+          "stripNewLines": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2520,
+        340
+      ],
+      "id": "a6a4b58d-69ed-486f-970a-fc56ad52d3ee",
+      "name": "Embeddings OpenAI2"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.output.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        380
+      ],
+      "id": "1deab197-40fe-4b69-9080-23055da93ba8",
+      "name": "Default Data Loader1"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 20,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        2760,
+        520
+      ],
+      "id": "b45a0e62-b9f4-4fbe-b817-8b820965d15d",
+      "name": "Recursive Character Text Splitter1"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.2,
+      "position": [
+        2600,
+        840
+      ],
+      "id": "b9623313-6782-46dc-8075-9e3c671028a3",
+      "name": "Supabase Vector Store3"
+    },
+    {
+      "parameters": {
+        "options": {
+          "stripNewLines": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2440,
+        1020
+      ],
+      "id": "562c9f9c-55c4-4546-848c-19ff991ba9ed",
+      "name": "Embeddings OpenAI3"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.data.markdown || $json.data.data[0].markdown }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        1060
+      ],
+      "id": "7c1e5613-57b4-433f-9739-78dcd9888ba8",
+      "name": "Default Data Loader2"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 20,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        2760,
+        1200
+      ],
+      "id": "6ba50595-953a-4a37-90e9-1253f9df0d71",
+      "name": "Recursive Character Text Splitter2"
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload documents",
+        "formDescription": "The form is focus to upload documents and save knowledge base.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Link",
+              "placeholder": "https://instagram.com.br",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Info will be processed and save on database"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        1520,
+        820
+      ],
+      "id": "85ee1736-b760-4da1-96f1-7b92f10d44f3",
+      "name": "Form link",
+      "webhookId": "9f8a5f09-55e1-412a-80f7-ea04a8b1248e"
+    },
+    {
+      "parameters": {},
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        820
+      ],
+      "id": "a162ae94-5352-4c74-b8d9-b8565b997589",
+      "name": "Firecrawl3",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.2,
+      "position": [
+        2620,
+        1400
+      ],
+      "id": "facd2919-190b-42a7-81fa-e3a17582d31e",
+      "name": "Supabase Vector Store4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "stripNewLines": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2460,
+        1580
+      ],
+      "id": "64ce1016-e55f-43b2-bc53-67543d894ed0",
+      "name": "Embeddings OpenAI4"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.Description }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        2680,
+        1620
+      ],
+      "id": "f6693a6a-1bc4-47d9-960b-19c0d9bb9b7c",
+      "name": "Default Data Loader3"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 20,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        2780,
+        1760
+      ],
+      "id": "ff97255d-b447-4499-a197-162d4207d358",
+      "name": "Recursive Character Text Splitter3"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4260,
+        -380
+      ],
+      "id": "97cc6792-03b2-41b9-9e84-b7f48f5e8bf2",
+      "name": "Wait1",
+      "webhookId": "069e4ad6-d067-47f1-b284-d841251d24ba"
+    },
+    {
+      "parameters": {
+        "content": "## Setup Supabase vector db\n- Access Supabase account\n- Create table messages_without_answer\n```sql\ncreate table public.messages_without_answer (\n  id bigint generated by default as identity not null,\n  created_at timestamp with time zone not null default now(),\n  message text null,\n  constraint messages_without_answer_pkey primary key (id)\n) TABLESPACE pg_default;\n```\n- Execute sql to create index on database:\n```sql\n-- SET maintenance_work_mem TO '64MB';\n-- CREATE INDEX ON documents USING ivfflat(embedding vector_l2_ops) WITH (lists = 100);\n\n```\n- Execute sql below on sql editor:\n```sql\ncreate extension vector;\n-- Create a table to store your documents\ncreate table documents (\n  id bigserial primary key,\n  content text, -- corresponds to Document.pageContent\n  metadata jsonb, -- corresponds to Document.metadata\n  embedding vector(1536) -- 1536 works for OpenAI embeddings, change if needed\n);\n\n-- Create a function to search for documents\ncreate function match_documents (\n  query_embedding vector(1536),\n  match_count int default null,\n  filter jsonb DEFAULT '{}'\n) returns table (\n  id bigint,\n  content text,\n  metadata jsonb,\n  similarity float\n)\nlanguage plpgsql\nas $$\n#variable_conflict use_column\nbegin\n  return query\n  select\n    id,\n    content,\n    metadata,\n    1 - (documents.embedding <=> query_embedding) as similarity\n  from documents\n  where metadata @> filter\n  order by documents.embedding <=> query_embedding\n  limit match_count;\nend;\n$$;\n```",
+        "height": 740,
+        "width": 660
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        -500
+      ],
+      "id": "c573d850-f053-41a4-a556-9433b228985c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## How add chatbot on Website\n- Click on chat trigger to get 'Chat url'\n- Add the code below on your website:\n```html\n<script type=\"module\">\n        import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';\n\n        createChat({\n            webhookUrl: \"chat_url_value_here\"\n        });\n    </script>   \n```",
+        "height": 320,
+        "width": 620
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -500
+      ],
+      "id": "03d6069f-a055-4552-9462-79ba912f15de",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Services required\n- Supabase(Rag)\n- Firecrawl(https://www.firecrawl.dev/)\n- Open AI\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        -500
+      ],
+      "id": "ca1d7538-0697-4c76-aecc-dca8714078a7",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Map website link to generate the RAG e save on database\n",
+        "height": 300,
+        "width": 3000
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        -300
+      ],
+      "id": "f32a7878-c658-40da-b9e8-ca2d9726e3eb",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Generate RAG from PDF e save on database\n",
+        "height": 580,
+        "width": 3000
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        80
+      ],
+      "id": "afe991ba-376d-4cf3-9978-2c7015efc33d",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload documents",
+        "formDescription": "The form is focus to upload documents and save knowledge base.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Document(PDF)",
+              "fieldType": "file",
+              "acceptFileTypes": "pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        1520,
+        140
+      ],
+      "id": "8703e381-8dac-403b-afaf-9a92639a3e7e",
+      "name": "Upload PDF",
+      "webhookId": "78c97682-7657-4405-a3ae-e1a2542d3b09"
+    },
+    {
+      "parameters": {
+        "content": "## Generate RAG from link e save on database\n",
+        "height": 580,
+        "width": 3000
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        740
+      ],
+      "id": "740476eb-0dfc-49f6-bde1-743681486097",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload documents",
+        "formDescription": "The form is focus to upload documents and save knowledge base.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Description",
+              "fieldType": "textarea",
+              "placeholder": "Info here to add",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Info will be processed and save on database"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        1660,
+        1520
+      ],
+      "id": "c758a7e4-660c-424e-824a-a59172362d10",
+      "name": "Form TEXT",
+      "webhookId": "a784e6be-ce3a-41f2-8089-2a18428d1f8f"
+    },
+    {
+      "parameters": {
+        "content": "## Generate RAG from text e save on database\n",
+        "height": 580,
+        "width": 3000
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        1340
+      ],
+      "id": "030cd927-2b13-4243-bf2b-b5bbe430638a",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload documents",
+        "formDescription": "The form is focus to upload documents and save knowledge base.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Link ",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        1480,
+        -180
+      ],
+      "id": "8c8c7c33-69c9-40c9-9893-24d149bf2815",
+      "name": "Form to map links",
+      "webhookId": "f1f8aadd-bfd3-4e79-bd7c-c6e68fad3faf"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        3720,
+        2720
+      ],
+      "id": "7e9a8227-3b8d-4686-969b-e6011e39b7b1",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "path": "messages-without-answer",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        2720
+      ],
+      "id": "4023e83d-d0df-41d1-bdd6-1bf3acddacf7",
+      "name": "Webhook",
+      "webhookId": "de4f019e-85fa-4ea6-b394-dbdcd544bb89"
+    },
+    {
+      "parameters": {
+        "path": "remove-message",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        2740
+      ],
+      "id": "dd514c12-e90d-49f4-bffc-71ebe03a9445",
+      "name": "Webhook1",
+      "webhookId": "992b78c2-3919-4960-8fd3-91682bf0effc"
+    },
+    {
+      "parameters": {
+        "content": "## Remove message without answer Workflow\n- Create a separated Workforce\n- Activate the Workflow",
+        "height": 420,
+        "width": 940
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        2620
+      ],
+      "id": "a521e580-7622-45cc-880d-3d0040bd19af",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "## Generate html page list message without answer\n- Create a separeted Workflow\n- Activa the workflow\n- Click on Webhook to copy the link",
+        "height": 500,
+        "width": 2240
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2040,
+        2580
+      ],
+      "id": "9c86bf3f-48e0-48be-9a11-9ff6c88dc524",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "messages_without_answer",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2680,
+        2700
+      ],
+      "id": "d5151b37-d116-4bf5-9ca3-a5e298c8664d",
+      "name": "Get messages without answer",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all items from the previous node named 'PreviousNodeName'\nconst items = $('Get messages without answer').all();\n\nreturn { \"json\": { items: items } }\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        2700
+      ],
+      "id": "1aaf881d-d33c-4060-9410-13f575194419",
+      "name": "Get list of results"
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n\n<html>\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>My HTML document</title>\n</head>\n<body>\n  <table border=\"1\" cellpadding=\"5\">\n            <tr><th>ID</th><th>Message</th><th>Actions</th></tr>\n            {{ $json.items.map(row => `\n              <tr>\n                <td>${row.json.id}</td>\n                <td>${row.json.message}</td>\n                <td>\n                  <form action=\"/webhook/remove-message\" method=\"GET\">\n                    <input type=\"hidden\" name=\"id\" value=\"${row.json.id}\" />\n                    <button type=\"submit\">Delete</button>\n                  </form>\n                </td>\n              </tr>\n            `).join('')}}\n          </table>\n</body>\n</html>\n\n<style>\n.container {\n  background-color: #ffffff;\n  text-align: center;\n  padding: 16px;\n  border-radius: 8px;\n}\n\nh1 {\n  color: #ff6d5a;\n  font-size: 24px;\n  font-weight: bold;\n  padding: 8px;\n}\n\nh2 {\n  color: #909399;\n  font-size: 18px;\n  font-weight: bold;\n  padding: 8px;\n}\n</style>\n\n<script>\nconsole.log(\"Hello World!\");\n</script>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        3360,
+        2700
+      ],
+      "id": "c8de1e4e-e121-4df0-881f-35b05dde17b6",
+      "name": "HTML page"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "messages_without_answer",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.query.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        2740
+      ],
+      "id": "ce455167-725b-40af-b528-e268a965d148",
+      "name": "Remove by id"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        3020,
+        3360
+      ],
+      "id": "b60a1b62-1ff0-40b1-bc91-6dc7b9103d37",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "path": "/embed",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        3360
+      ],
+      "id": "76730404-5481-4e6b-b34d-669cae9b2510",
+      "name": "Webhook3",
+      "webhookId": "de4f019e-85fa-4ea6-b394-dbdcd544bb89"
+    },
+    {
+      "parameters": {
+        "html": "<html>\n<head>\n    <title>Chat Widget</title>\n</head>\n<body>\n    <h1>Chat Widget</h1>\n    <link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css\" rel=\"stylesheet\" integrity=\"sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr\" crossorigin=\"anonymous\">\n    <link href=\"https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css\" rel=\"stylesheet\" />\n    <script type=\"module\">\n        import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';\n\n        createChat({\n            webhookUrl: \"https://slug-simple-fairly.ngrok-free.app/webhook/84473a69-c9c6-492e-9233-73408c648609/chat\"\n        });\n    </script>   \n</body>\n</html>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        2700,
+        3360
+      ],
+      "id": "1c399fc5-70af-4665-a1aa-da450081f55b",
+      "name": "HTML page1"
+    },
+    {
+      "parameters": {
+        "content": "## Generate embed html with chat to add on Notion\n",
+        "height": 500,
+        "width": 2240
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2040,
+        3160
+      ],
+      "id": "7e370433-501f-45e6-ae38-b8ad6ff3a6ec",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "## CREATED BY Tiago R. da costa\n- Need my help send me a email to: tiagorosadacost@gmail.com or via Linkedin https://www.linkedin.com/in/tiago-rosa-da-costa/?locale=en_US\n\n## CRIADO POR Tiago R. da costa\n- Precisa de ajuda envie um email para tiagorosadacost@gmail.com ou via Linkedin https://www.linkedin.com/in/tiago-rosa-da-costa",
+        "height": 320,
+        "width": 620
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -480
+      ],
+      "id": "3225f87e-a127-4cb5-9b26-a8ad489936d8",
+      "name": "Sticky Note7"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Set link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader1": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter1": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader1",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarization Chain": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI3": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store3",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader2": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store3",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter2": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader2",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI4": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store4",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader3": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store4",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter3": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader3",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload PDF": {
+      "main": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form TEXT": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get messages without answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Remove by id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get messages without answer": {
+      "main": [
+        [
+          {
+            "node": "Get list of results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get list of results": {
+      "main": [
+        [
+          {
+            "node": "HTML page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML page": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook3": {
+      "main": [
+        [
+          {
+            "node": "HTML page1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML page1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b59dc18f-a74d-4c1b-b03a-2ab1813a6e84",
+  "meta": {
+    "instanceId": "c457be43f847a34c4c51ab3afbf74f96d6d31126ebd733413e04afb206d6d312"
+  },
+  "id": "WK0GA098ThO1gUnF",
+  "tags": []
+}

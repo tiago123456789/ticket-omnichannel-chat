@@ -1,0 +1,644 @@
+{
+  "name": "TicketOmnichannelChat - Process message agent sent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/new-event",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -140,
+        -60
+      ],
+      "id": "088c5c6d-5150-44fe-adb0-48c8c2faa9c4",
+      "name": "Webhook",
+      "webhookId": "b169836a-f886-4429-84e8-3893ded5c21c"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"message\": \"ok\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        2160,
+        -40
+      ],
+      "id": "248b9ba6-417f-40d0-b24e-8d9ca709a97e",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "new_message",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "9fc7510f-02f7-4ef0-9e3c-9a3674dfd3b4"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "new_message_came"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        -60
+      ],
+      "id": "c0a5a319-c382-4ef3-abcd-6f625b0d6f1e",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "tickets",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.body.data.ticketId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -60
+      ],
+      "id": "8c8652ff-e16b-4813-a953-c858c2343958",
+      "name": "Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "840023282823462953",
+          "mode": "list",
+          "cachedResultName": "Servidor de Tiago rosa da costa",
+          "cachedResultUrl": "https://discord.com/channels/840023282823462953"
+        },
+        "sendTo": "user",
+        "userId": {
+          "__rl": true,
+          "value": "={{ $json.extra_data.message.author.id }}",
+          "mode": "id"
+        },
+        "content": "={{ $('Webhook').item.json.body.data.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        -380
+      ],
+      "id": "828b248a-2723-4dd8-a002-1eced5a20e6e",
+      "name": "Discord",
+      "webhookId": "44d53c0c-9fd9-476d-9a14-184827c2de24",
+      "credentials": {
+        "discordBotApi": {
+          "id": "dOzrTmJk8IjQ3mhl",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "messages",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "ticket_id",
+              "fieldValue": "={{ $('Supabase').item.json.id }}"
+            },
+            {
+              "fieldId": "is_chatbot_message",
+              "fieldValue": "true"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{ $now }}"
+            },
+            {
+              "fieldId": "text",
+              "fieldValue": "={{ $('Webhook').item.json.body.data.text }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1880,
+        -40
+      ],
+      "id": "107057b2-0025-4583-887f-e7c2b3e43464",
+      "name": "Create_Message1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.origin_platform }}",
+                    "rightValue": "discord",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3d6042f1-a208-49e8-9830-20d42c6665a6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "discord"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0b6e04fc-fa01-4fb1-80ba-0f6029d81e5a",
+                    "leftValue": "={{ $json.origin_platform }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "db4c282b-7c30-4372-a461-9a74622ec560",
+                    "leftValue": "={{ $json.origin_platform }}",
+                    "rightValue": "instagram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "instagram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a6b776f1-a862-444b-849e-dd012188ce64",
+                    "leftValue": "={{ $json.origin_platform }}",
+                    "rightValue": "whatsapp",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "whatsapp"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        -60
+      ],
+      "id": "636dfd77-780c-43f9-bee8-aee5a22ee3d2",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.extra_data.message.from.id }}",
+        "text": "={{ $('Webhook').item.json.body.data.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1260,
+        -60
+      ],
+      "id": "d0203d76-96ac-4234-a61d-ceac420ecc61",
+      "name": "Telegram",
+      "webhookId": "c11a142f-e13c-473a-a58b-38316f22feba",
+      "credentials": {
+        "telegramApi": {
+          "id": "jr3vF2JdJ3ywrKSG",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v21.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $json.identification }}\"\n  },\n  \"message\": {\n    \"text\": \"{{ $('Webhook').item.json.body.data.text.replaceAll('\\n','\\\\n').substring(0, 999) }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        160
+      ],
+      "id": "231c02c7-21b3-459d-a207-b91a4f78fcf1",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mhZtFmY3pSmdVU3D",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.z-api.io/instances/{{ $('Instance Id e token').item.json.instance_id }}/token/{{ $('Instance Id e token').item.json.token }}/send-text",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "={{ $('Supabase').item.json.identification }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $('Webhook').item.json.body.data.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1580,
+        400
+      ],
+      "id": "8d135f33-66c8-4bc3-9589-a14a085d5a0d",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "w3YtOfOy3rr3C6QB",
+          "name": "Header whatsapp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7805f5e-a130-44d4-8030-a5412a27f550",
+              "name": "instance_id",
+              "value": "3E86ADF3DD20013E1D7E929FDBEBF3FB",
+              "type": "string"
+            },
+            {
+              "id": "f61180bb-6b56-4daf-850a-ae2d6f51825a",
+              "name": "token",
+              "value": "D7FB8E432266A1984FE75A33",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1300,
+        400
+      ],
+      "id": "7dec54bb-345c-4039-bfe8-7fb0aed73392",
+      "name": "Instance Id e token"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7baefe4d-7548-451e-ada3-31e9da279083",
+              "leftValue": "={{ $json.headers[\"api-key\"] }}",
+              "rightValue": "23e97f55-6670-4bee-b012-f111cbee8813",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        -60
+      ],
+      "id": "c0dd16c1-0ecd-4561-915b-5d8cbca92ce2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"message\": \"ok\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        300,
+        180
+      ],
+      "id": "ed755fff-9314-4c9e-80e8-3c073a1022c4",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "content": "## CREATED BY Tiago R. da costa\n- Need my help send me a email to: tiagorosadacost@gmail.com or via Linkedin https://www.linkedin.com/in/tiago-rosa-da-costa/?locale=en_US\n\n## CRIADO POR Tiago R. da costa\n- Precisa de ajuda envie um email para tiagorosadacost@gmail.com ou via Linkedin https://www.linkedin.com/in/tiago-rosa-da-costa",
+        "height": 320,
+        "width": 620
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -460
+      ],
+      "id": "f8d91caa-f9d1-4a16-87b3-69ea16a384a5",
+      "name": "Sticky Note7"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discord": {
+      "main": [
+        [
+          {
+            "node": "Create_Message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create_Message1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Instance Id e token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "Create_Message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Create_Message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instance Id e token": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Create_Message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c6f491ea-c063-44a2-b1d0-daa49982d130",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c457be43f847a34c4c51ab3afbf74f96d6d31126ebd733413e04afb206d6d312"
+  },
+  "id": "mKWxGPiWYUUxp5Mk",
+  "tags": []
+}

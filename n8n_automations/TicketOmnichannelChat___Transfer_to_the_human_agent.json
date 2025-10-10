@@ -1,0 +1,103 @@
+{
+  "name": "TicketOmnichannelChat - Transfer to the human agent",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "ticketId"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1d7be88a-bce8-4d21-9652-9d6c16d63e33",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "tickets",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.ticketId }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "is_chatbot_replying",
+              "fieldValue": "false"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "id": "4a631a1a-235e-4c4c-b4cf-37f5e78bdef7",
+      "name": "Supabase",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## CREATED BY Tiago R. da costa\n- Need my help send me a email to: tiagorosadacost@gmail.com or via Linkedin https://www.linkedin.com/in/tiago-rosa-da-costa/?locale=en_US\n\n## CRIADO POR Tiago R. da costa\n- Precisa de ajuda envie um email para tiagorosadacost@gmail.com ou via Linkedin https://www.linkedin.com/in/tiago-rosa-da-costa",
+        "height": 320,
+        "width": 620
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        60
+      ],
+      "id": "d94018be-eb02-4f92-bc2c-b8baf5dd8ab6",
+      "name": "Sticky Note7"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "54f25367-eaca-4ee6-9aa7-6946940a3b94",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c457be43f847a34c4c51ab3afbf74f96d6d31126ebd733413e04afb206d6d312"
+  },
+  "id": "N5ah2mRqUnFQvanb",
+  "tags": []
+}
