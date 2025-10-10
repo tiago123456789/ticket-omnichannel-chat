@@ -1,4 +1,6 @@
+
 ## Ticket omnichannel chat
+[🇧🇷 Versão em Português](README_PT_BR.md)
 
 - The app is a ticket omnichannel chat app where allow you monitory all the tickets of your company in one place.
 
@@ -77,3 +79,6 @@ When you create a scheduler to call the link to mark the ticket as done, you nee
 - Integration Telegram
 - Integration Discord. PS: you need to install https://www.npmjs.com/package/n8n-nodes-discord-dnd to use the integration Discord
 
+## Do you need help?
+
+- If you need help, you can contact me on email: tiagorosadacost@gmail.com or via Linkedin https://www.linkedin.com/in/tiago-rosa-da-costa/
