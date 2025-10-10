@@ -73,8 +73,6 @@ Quando você criar um agendador para chamar o link para marcar o ticket como con
 - Crie uma política para permitir que o usuário de função de serviço execute todas as ações nas tabelas *tickets* e *messages*
 - Configure todas as automações N8N em uma instância auto-hospedada do N8N. PS: você precisa de uma instância auto-hospedada do N8N, porque usei nós da comunidade e a nuvem N8N não os suporta.
 
-
-
 ### N8N
 - TicketOmnichannelChat - Base de conhecimento. PS: gere a base de conhecimento e salve no banco de dados Supabase.
 - TicketOmnichannelChat - Finalizar o ticket. PS: finalize o ticket quando o agente disser "close ticket".
@@ -83,6 +81,10 @@ Quando você criar um agendador para chamar o link para marcar o ticket como con
 - Integração Whatsapp.
 - Integração Telegram
 - Integração Discord. PS: você precisa instalar https://www.npmjs.com/package/n8n-nodes-discord-dnd para usar a integração Discord
+
+
+## Arquitetura do App
+![Arquitetura do App](architecture.svg)
 
 ## Precisa de ajuda?
 

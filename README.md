@@ -91,6 +91,9 @@ When you create a scheduler to call the link to mark the ticket as done, you nee
 - Integration Telegram
 - Integration Discord. PS: you need to install https://www.npmjs.com/package/n8n-nodes-discord-dnd to use the integration Discord
 
+## App architecture
+![App architecture](architecture.svg)
+
 ## Do you need help?
 
 - If you need help, you can contact me on email: tiagorosadacost@gmail.com or via Linkedin https://www.linkedin.com/in/tiago-rosa-da-costa/
