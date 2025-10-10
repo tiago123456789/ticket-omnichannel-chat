@@ -1,4 +1,6 @@
 ## Chat de Tickets Omnichannel
+[🇺🇸 Versão em Inglês](README.md)
+
 
 - O aplicativo é um chat de tickets omnichannel que permite monitorar todos os tickets da sua empresa em um só lugar.
 
@@ -66,6 +68,11 @@ Quando você criar um agendador para chamar o link para marcar o ticket como con
 - Configure o Supabase para implantar o banco de dados
 - Defina as variáveis de ambiente no projeto Vercel
 - Configure todas as automações N8N em uma instância auto-hospedada do N8N. PS: você precisa de uma instância auto-hospedada do N8N, porque usei nós da comunidade e a nuvem N8N não os suporta.
+- Execute o comando `pnpm run migrate` para executar as migrações no banco de dados e criar as tabelas: *tickets* e *messages*
+- Crie uma política para permitir que o usuário anônimo selecione a tabela tickets e messages.
+- Crie uma política para permitir que o usuário de função de serviço execute todas as ações nas tabelas *tickets* e *messages*
+- Configure todas as automações N8N em uma instância auto-hospedada do N8N. PS: você precisa de uma instância auto-hospedada do N8N, porque usei nós da comunidade e a nuvem N8N não os suporta.
+
 
 
 ### N8N
