@@ -43,11 +43,21 @@
 - Clone the repository
 - Install dependencies using the command `pnpm install`
 - Create a .env file based on the env.example
+- Run command `pnpm run migrate` to run migrations on the database and create the tables: *tickets* and *messages*
+- Run command `pnpm run rollback` to rollback migrations on the database and delete the tables: *tickets* and *messages*
+
 - Run the app using the command `pnpm run dev`
 
 
 ## Environment variables
 ```txt
+
+DB_HOST= // Host from Supabase database
+DB_USER= // User from Supabase database
+DB_PASSWORD= // Password from Supabase database
+DB_NAME= // Name from Supabase database
+DB_PORT= // Port from Supabase database
+
 SUPABASE_SERVICE_ROLE_KEY= // Service role key from Supabase
 NEXT_PUBLIC_SUPABASE_URL= // URL from Supabase
 NEXT_PUBLIC_SUPABASE_ANON_KEY= // Anon key from Supabase
@@ -67,8 +77,10 @@ When you create a scheduler to call the link to mark the ticket as done, you nee
 - Setup repository to deploy on Vercel
 - Setup Supabase to deploy the database
 - Set environment variables on Vercel project
+- Run command `pnpm run migrate` to run migrations on the database and create the tables: *tickets* and *messages*
+- Create policy to allow anon user select table tickets and messages.
+- Create policy to allow service role user execute all actions on tables *tickets* and *messages*
 - Setup N8N all the automations on N8N self-hosted instance. PS: you need a self-hosted instance of N8N, because I used community nodes and the N8N cloud doesn't support it.
-- 
 
 ### N8N
 - TicketOmnichannelChat - Knowledge base. PS: generate the knowledge base and save it on Supabase database.
