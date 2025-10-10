@@ -84,7 +84,7 @@ Quando você criar um agendador para chamar o link para marcar o ticket como con
 
 
 ## Arquitetura do App
-![Arquitetura do App](architecture_pt_br.png)
+![Arquitetura do App](architecture.svg)
 
 ## Precisa de ajuda?
 
