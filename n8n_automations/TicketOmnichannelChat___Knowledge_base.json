@@ -2,7 +2,10 @@
   "name": "TicketOmnichannelChat - Knowledge base",
   "nodes": [
     {
-      "parameters": {},
+      "parameters": {
+        "operation": "map",
+        "requestOptions": {}
+      },
       "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
       "typeVersion": 1,
       "position": [
@@ -11,7 +14,12 @@
       ],
       "id": "547a6274-a533-4caf-99f3-e8c5595c0c0f",
       "name": "Firecrawl",
-      "credentials": {}
+      "credentials": {
+        "firecrawlApi": {
+          "id": "Q9UbHM7kGZHgmbU6",
+          "name": "Firecrawl account"
+        }
+      }
     },
     {
       "parameters": {
@@ -32,6 +40,12 @@
       ],
       "id": "bfbf02eb-5a31-4683-b069-5048794200d0",
       "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      },
       "onError": "continueRegularOutput"
     },
     {
@@ -47,7 +61,13 @@
         40
       ],
       "id": "5ff275af-efb3-43f6-aed8-1af7cec8ba46",
-      "name": "Embeddings OpenAI"
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "kxWTf04EHeUGfZgH",
+          "name": "OpenAi account"
+        }
+      }
     },
     {
       "parameters": {
@@ -66,6 +86,7 @@
     },
     {
       "parameters": {
+        "chunkSize": 2000,
         "chunkOverlap": 20,
         "options": {}
       },
@@ -79,7 +100,21 @@
       "name": "Recursive Character Text Splitter"
     },
     {
-      "parameters": {},
+      "parameters": {
+        "operation": "scrape",
+        "url": "={{ $json.link }}",
+        "scrapeOptions": {
+          "options": {
+            "formats": {
+              "format": [
+                {}
+              ]
+            },
+            "headers": {}
+          }
+        },
+        "requestOptions": {}
+      },
       "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
       "typeVersion": 1,
       "position": [
@@ -88,7 +123,12 @@
       ],
       "id": "cfbcca16-7d14-4454-b474-da97df19039b",
       "name": "Firecrawl2",
-      "credentials": {},
+      "credentials": {
+        "firecrawlApi": {
+          "id": "Q9UbHM7kGZHgmbU6",
+          "name": "Firecrawl account"
+        }
+      },
       "onError": "continueRegularOutput"
     },
     {
@@ -111,6 +151,8 @@
     {
       "parameters": {
         "fieldToSplitOut": "links",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "url",
         "options": {}
       },
       "type": "n8n-nodes-base.splitOut",
@@ -129,7 +171,7 @@
             {
               "id": "3afc4415-e071-4c26-b9ea-2aaf53b05e42",
               "name": "link",
-              "value": "={{ $json.links }}",
+              "value": "={{ $json.links.url }}",
               "type": "string"
             }
           ]
@@ -176,7 +218,13 @@
         380
       ],
       "id": "8e51792c-a7f8-4ee2-814b-55d55472dec3",
-      "name": "OpenAI Chat Model1"
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "kxWTf04EHeUGfZgH",
+          "name": "OpenAi account"
+        }
+      }
     },
     {
       "parameters": {
@@ -196,7 +244,13 @@
         160
       ],
       "id": "d0116765-40ed-4570-a1ee-6429d6f51bff",
-      "name": "Supabase Vector Store2"
+      "name": "Supabase Vector Store2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
     },
     {
       "parameters": {
@@ -211,7 +265,13 @@
         340
       ],
       "id": "a6a4b58d-69ed-486f-970a-fc56ad52d3ee",
-      "name": "Embeddings OpenAI2"
+      "name": "Embeddings OpenAI2",
+      "credentials": {
+        "openAiApi": {
+          "id": "kxWTf04EHeUGfZgH",
+          "name": "OpenAi account"
+        }
+      }
     },
     {
       "parameters": {
@@ -260,7 +320,13 @@
         840
       ],
       "id": "b9623313-6782-46dc-8075-9e3c671028a3",
-      "name": "Supabase Vector Store3"
+      "name": "Supabase Vector Store3",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
     },
     {
       "parameters": {
@@ -275,7 +341,13 @@
         1020
       ],
       "id": "562c9f9c-55c4-4546-848c-19ff991ba9ed",
-      "name": "Embeddings OpenAI3"
+      "name": "Embeddings OpenAI3",
+      "credentials": {
+        "openAiApi": {
+          "id": "kxWTf04EHeUGfZgH",
+          "name": "OpenAi account"
+        }
+      }
     },
     {
       "parameters": {
@@ -339,7 +411,21 @@
       "webhookId": "9f8a5f09-55e1-412a-80f7-ea04a8b1248e"
     },
     {
-      "parameters": {},
+      "parameters": {
+        "operation": "scrape",
+        "url": "={{ $json.Link }}",
+        "scrapeOptions": {
+          "options": {
+            "formats": {
+              "format": [
+                {}
+              ]
+            },
+            "headers": {}
+          }
+        },
+        "requestOptions": {}
+      },
       "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
       "typeVersion": 1,
       "position": [
@@ -348,7 +434,12 @@
       ],
       "id": "a162ae94-5352-4c74-b8d9-b8565b997589",
       "name": "Firecrawl3",
-      "credentials": {}
+      "credentials": {
+        "firecrawlApi": {
+          "id": "Q9UbHM7kGZHgmbU6",
+          "name": "Firecrawl account"
+        }
+      }
     },
     {
       "parameters": {
@@ -368,7 +459,13 @@
         1400
       ],
       "id": "facd2919-190b-42a7-81fa-e3a17582d31e",
-      "name": "Supabase Vector Store4"
+      "name": "Supabase Vector Store4",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
     },
     {
       "parameters": {
@@ -383,7 +480,13 @@
         1580
       ],
       "id": "64ce1016-e55f-43b2-bc53-67543d894ed0",
-      "name": "Embeddings OpenAI4"
+      "name": "Embeddings OpenAI4",
+      "credentials": {
+        "openAiApi": {
+          "id": "kxWTf04EHeUGfZgH",
+          "name": "OpenAi account"
+        }
+      }
     },
     {
       "parameters": {
@@ -495,8 +598,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1420,
-        80
+        1400,
+        60
       ],
       "id": "afe991ba-376d-4cf3-9978-2c7015efc33d",
       "name": "Sticky Note4"
@@ -713,7 +816,13 @@
       ],
       "id": "d5151b37-d116-4bf5-9ca3-a5e298c8664d",
       "name": "Get messages without answer",
-      "executeOnce": true
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
     },
     {
       "parameters": {
@@ -762,7 +871,13 @@
         2740
       ],
       "id": "ce455167-725b-40af-b528-e268a965d148",
-      "name": "Remove by id"
+      "name": "Remove by id",
+      "credentials": {
+        "supabaseApi": {
+          "id": "vtIiZjmIDfVdx436",
+          "name": "Supabase account"
+        }
+      }
     },
     {
       "parameters": {
@@ -1147,14 +1262,81 @@
           }
         ]
       ]
+    },
+    "Form to map links": {
+      "main": [
+        [
+          {
+            "node": "Firecrawl",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set link": {
+      "main": [
+        [
+          {
+            "node": "Firecrawl2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl2": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form link": {
+      "main": [
+        [
+          {
+            "node": "Firecrawl3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl3": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "b59dc18f-a74d-4c1b-b03a-2ab1813a6e84",
+  "versionId": "7ab504f3-b916-45ff-961a-755e1217a16f",
   "meta": {
+    "templateCredsSetupCompleted": true,
     "instanceId": "c457be43f847a34c4c51ab3afbf74f96d6d31126ebd733413e04afb206d6d312"
   },
   "id": "WK0GA098ThO1gUnF",

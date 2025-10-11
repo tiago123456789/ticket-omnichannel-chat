@@ -1,8 +1,11 @@
 
 ## Ticket omnichannel chat
+
 [🇧🇷 Versão em Português](README_PT_BR.md)
 
-- The app is a ticket omnichannel chat app where allow you monitory all the tickets of your company in one place.
+[🎥 Playlist of videos explaining the app](https://youtu.be/PVYrSyf1CSo?si=wc4N3oqD_xEMaRPI)
+
+The app is a ticket omnichannel chat app where allow you monitory all the tickets of your company in one place.
 
 ## Features
 
