@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageCircle, List, Download, LogOut } from "lucide-react";
+import { MessageCircle, List, Download, BarChart, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -22,6 +22,11 @@ export default function AdminLayout({
       href: "/admin/export-messages-users",
       label: "Export user messages",
       icon: Download,
+    },
+    {
+      href: "/admin/analyse-user-questions",
+      label: "Analyse user questions",
+      icon: BarChart,
     },
   ];
 

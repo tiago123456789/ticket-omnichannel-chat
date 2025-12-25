@@ -154,4 +154,20 @@ export class TicketRepository {
       console.error(error);
     }
   }
+
+  async checkHasAnswerOnKnowledgeBase(
+    answerEmbedded: Array<number>
+  ): Promise<boolean> {
+    const { data, error } = await supabase.rpc("has_answer", {
+      p_input_vector: answerEmbedded,
+      p_similarity_threshold: 0.5,
+    });
+
+    if (error) {
+      console.error("Error checking knowledge base:", error);
+      return false;
+    }
+
+    return data as boolean;
+  }
 }
